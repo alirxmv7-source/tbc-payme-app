@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TBC UZ & Payme — Mobil Banking va Moliya</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        tbcNavy: '#0f2744',
+                        tbcDeep: '#091626',
+                        tbcDark: '#121212',
+                        tbcCard: '#262626',
+                        tbcCardHover: '#303030',
+                        tbcPill: '#2c2c2e',
+                        tbcLime: '#c8f028',
+                        tbcCyan: '#4fd1c5',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar hiding for sleek mobile feel */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        body {
+            background-color: #050505;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* Top deep blue-to-black gradient matching screenshot 2 */
+        .hero-gradient {
+            background: linear-gradient(180deg, #132d4e 0%, #0d2038 55%, #070d16 100%);
+        }
+
+        /* Colorful MR Avatar background */
+        .avatar-gradient {
+            background: conic-gradient(from 45deg, #ec4899, #14b8a6, #f43f5e, #3b82f6, #f59e0b, #ec4899);
+        }
+
+        /* Subtle glass blur for floating dock */
+        .glass-dock {
+            background: linear-gradient(180deg, rgba(18,18,18,0) 0%, rgba(18,18,18,0.92) 45%, rgba(18,18,18,1) 100%);
+        }
+
+        /* Modal slide-up animation */
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0.5; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+
+        /* Toast notification */
+        @keyframes toastDrop {
+            0% { transform: translate(-50%, -24px); opacity: 0; }
+            15% { transform: translate(-50%, 0); opacity: 1; }
+            85% { transform: translate(-50%, 0); opacity: 1; }
+            100% { transform: translate(-50%, -24px); opacity: 0; }
+        }
+        .toast-active {
+            animation: toastDrop 2.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="text-white antialiased flex justify-center min-h-screen bg-[#050505]">
+
+    <!-- Mobile App Shell Container -->
+    <div id="appShell" class="relative w-full max-w-[430px] min-h-screen bg-[#121212] shadow-2xl overflow-x-hidden flex flex-col justify-between border-x border-white/5">
+
+        <!-- Toast Feedback Banner -->
+        <div id="toast" class="fixed top-12 left-1/2 -translate-x-1/2 z-[100] hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#262626] border border-white/15 shadow-2xl text-sm font-medium text-white whitespace-nowrap">
+            <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="toastText">Amal bajarildi</span>
+        </div>
+
+        <!-- TOP HERO SECTION (Deep Navy Gradient) -->
+        <div id="topHeroSection" class="hero-gradient pt-5 pb-7 px-4 transition-all duration-300">
+            <!-- Balance & Avatar Header -->
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-[13px] font-medium text-slate-300/80 mb-0.5">Balansingiz</p>
+                    <div class="flex items-center gap-2.5">
+                        <h1 id="totalBalanceDisplay" class="text-[28px] font-bold tracking-tight leading-none text-white">205.00 UZS</h1>
+                        <!-- Eye Toggle Button -->
+                        <button onclick="toggleBalanceVisibility()" aria-label="Balansni yashirish" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/15 active:scale-95 flex items-center justify-center transition">
+                            <svg id="eyeIcon" class="w-4 h-4 text-white/90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/>
+                            </svg>
+                        </button>
+                        <!-- Three Dots Quick Income / Menu -->
+                        <button onclick="openModal('quickIncomeModal')" aria-label="Tezkor amallar" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/15 active:scale-95 flex items-center justify-center transition">
+                            <svg class="w-4 h-4 text-white/90" fill="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="5" r="1.8"/>
+                                <circle cx="12" cy="12" r="1.8"/>
+                                <circle cx="12" cy="19" r="1.8"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <!-- Bonus Points Badge (0 N) -->
+                    <button onclick="showToast('Cashback ballaringiz: ' + state.cashbackPoints + ' ball')" class="mt-2 inline-flex items-center gap-1.5 text-slate-300/80 hover:text-white transition">
+                        <span id="cashbackPointsText" class="text-[14px] font-semibold">0</span>
+                        <span class="w-5 h-5 rounded-md bg-white/15 flex items-center justify-center text-[11px] font-extrabold text-slate-200">N</span>
+                    </button>
+                </div>
+
+                <!-- Profile Avatar "MR" -->
+                <button onclick="openModal('profileModal')" class="w-12 h-12 rounded-full avatar-gradient p-[2px] shadow-lg active:scale-95 transition">
+                    <div class="w-full h-full rounded-full bg-black/20 backdrop-blur-[1px] flex items-center justify-center">
+                        <span id="avatarInitials" class="text-[15px] font-bold tracking-wide text-white drop-shadow">MR</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Horizontal Promo Banners Carousel -->
+            <div class="mt-5 -mx-4 px-4 flex gap-3 overflow-x-auto no-scrollbar snap-x">
+                <!-- Banner 1: TBC Salom 2% Cashback -->
+                <div onclick="openModal('promoSalomModal')" class="snap-start shrink-0 w-[84%] h-[116px] rounded-[22px] relative overflow-hidden cursor-pointer active:scale-[0.98] transition bg-gradient-to-br from-[#3c463e] via-[#273029] to-[#1a221d] border border-white/10 p-4 flex flex-col justify-between">
+                    <!-- Decorative Striped Card Graphic -->
+                    <div class="absolute -right-4 -top-2 w-36 h-24 rounded-xl bg-white rotate-[22deg] shadow-xl overflow-hidden flex opacity-95">
+                        <div class="w-2 h-full bg-[#10b981]"></div>
+                        <div class="w-2 h-full bg-[#3b82f6]"></div>
+                        <div class="w-2 h-full bg-[#ec4899]"></div>
+                        <div class="w-2 h-full bg-[#f59e0b]"></div>
+                        <div class="p-2 flex-1 flex flex-col justify-between bg-slate-100">
+                            <div class="w-5 h-3.5 rounded-sm bg-amber-300/80 border border-amber-500/40 ml-auto"></div>
+                            <span class="text-[8px] font-black text-slate-700 self-end">TBC</span>
+                        </div>
+                    </div>
+                    <!-- Green 3D Plus cross accent -->
+                    <div class="absolute right-8 bottom-3 w-8 h-8 text-emerald-400 drop-shadow-md rotate-12 pointer-events-none">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7V2z"/></svg>
+                    </div>
+                    <span class="text-[12px] font-medium text-white/75 relative z-10">TBC Salom</span>
+                    <p class="text-[16px] font-bold leading-snug text-white max-w-[185px] relative z-10">Xaridlardan 2% keshbek oling</p>
+                </div>
+
+                <!-- Banner 2: TBC Salom 50 000 Bonus -->
+                <div onclick="openModal('quickIncomeModal')" class="snap-start shrink-0 w-[84%] h-[116px] rounded-[22px] relative overflow-hidden cursor-pointer active:scale-[0.98] transition bg-gradient-to-br from-[#233127] to-[#141c16] border border-white/10 p-4 flex flex-col justify-between">
+                    <div class="absolute right-3 bottom-3 w-12 h-12 rounded-2xl bg-tbcLime/20 flex items-center justify-center text-tbcLime font-extrabold text-xl">+50K</div>
+                    <span class="text-[12px] font-medium text-white/75">TBC Salom</span>
+                    <p class="text-[16px] font-bold leading-snug text-white max-w-[200px]">Salom kartasi uchun 50 000 UZS bonus</p>
+                </div>
+            </div>
+
+            <!-- Main 3 White Action Buttons: To'lovlar, O'tkazmalar, payme go -->
+            <div class="grid grid-cols-3 gap-2.5 mt-4">
+                <!-- To'lovlar -->
+                <button onclick="openModal('paymentsModal')" class="bg-[#f5f5f7] hover:bg-white active:scale-95 transition rounded-[22px] py-4 px-2 flex flex-col items-center justify-center gap-2 shadow-md">
+                    <svg class="w-6 h-6 text-[#121212]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 1.343-3 3s1.343 3 3 3 3-1.343 3-3M15 7l3-3"/>
+                    </svg>
+                    <span class="text-[13px] font-semibold text-[#121212]">To'lovlar</span>
+                </button>
+
+                <!-- O'tkazmalar -->
+                <button onclick="openModal('transferModal')" class="bg-[#f5f5f7] hover:bg-white active:scale-95 transition rounded-[22px] py-4 px-2 flex flex-col items-center justify-center gap-2 shadow-md">
+                    <svg class="w-6 h-6 text-[#121212]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 10h13l-3.5-3.5M17 14H4l3.5 3.5"/>
+                    </svg>
+                    <span class="text-[13px] font-semibold text-[#121212]">O'tkazmalar</span>
+                </button>
+
+                <!-- payme go -->
+                <button onclick="openModal('paymeGoModal')" class="bg-[#f5f5f7] hover:bg-white active:scale-95 transition rounded-[22px] py-4 px-2 flex flex-col items-center justify-center gap-2 shadow-md">
+                    <svg class="w-6 h-6 text-[#121212]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h5v5H4V4zm11 0h5v5h-5V4zM4 15h5v5H4v-5zm11 0h2v2h-2v-2zm3 3h2v2h-2v-2zm-3 2h2v0h-2zm3-5h2v2h-2v-2z"/>
+                    </svg>
+                    <span class="text-[13px] font-semibold text-[#121212]">payme go</span>
+                </button>
+            </div>
+
+            <!-- Secondary Row: Monitoring & Kredit oling -->
+            <div class="grid grid-cols-12 gap-2.5 mt-2.5">
+                <!-- Monitoring (4 cols) -->
+                <button onclick="openModal('monitoringModal')" class="col-span-4 bg-[#1c2c3e]/90 hover:bg-[#23374d] active:scale-95 transition rounded-[22px] py-3.5 px-2 flex flex-col items-center justify-center gap-1.5 border border-white/5">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l2.5 2.5M4.93 7.5A8 8 0 1112 20a7.96 7.96 0 01-6.5-3.3M4 4v4h4"/>
+                    </svg>
+                    <span class="text-[12.5px] font-semibold text-white">Monitoring</span>
+                </button>
+
+                <!-- Kredit oling banner (8 cols) -->
+                <button onclick="switchTab('kreditlar'); openModal('loanApplyModal')" class="col-span-8 bg-[#1c2c3e]/90 hover:bg-[#23374d] active:scale-95 transition rounded-[22px] py-3.5 px-4 flex flex-col items-start justify-center text-left border border-white/5">
+                    <span class="text-[14px] font-semibold text-white leading-tight">Kredit oling</span>
+                    <span class="text-[12px] text-slate-300/75 mt-0.5 leading-tight">Yil oxirigacha 50% gacha chegirma</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- BOTTOM DARK SHEET CONTAINER -->
+        <div id="bottomSheet" class="flex-1 bg-[#141414] rounded-t-[28px] -mt-3 pt-4 pb-28 px-4 relative z-10 border-t border-white/5">
+            
+            <!-- Pill Filter Navigation Tabs -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3" id="categoryTabs">
+                <button onclick="switchTab('all')" data-tab="all" class="tab-btn shrink-0 px-4 py-2.5 rounded-full text-[13.5px] font-semibold transition bg-[#f5f5f7] text-[#121212]">
+                    Hamma xizmatlar
+                </button>
+                <button onclick="switchTab('kartalar')" data-tab="kartalar" class="tab-btn shrink-0 px-4 py-2.5 rounded-full text-[13.5px] font-semibold transition bg-[#262626] text-neutral-300 hover:bg-[#303030]">
+                    Kartalar
+                </button>
+                <button onclick="switchTab('omonatlar')" data-tab="omonatlar" class="tab-btn shrink-0 px-4 py-2.5 rounded-full text-[13.5px] font-semibold transition bg-[#262626] text-neutral-300 hover:bg-[#303030]">
+                    Omonatlar
+                </button>
+                <button onclick="switchTab('kreditlar')" data-tab="kreditlar" class="tab-btn shrink-0 px-4 py-2.5 rounded-full text-[13.5px] font-semibold transition bg-[#262626] text-neutral-300 hover:bg-[#303030]">
+                    Kreditlar
+                </button>
+            </div>
+
+            <!-- TAB 1: HAMMA XIZMATLAR (Screenshot 2 Bottom View) -->
+            <div id="view-all" class="tab-view space-y-3 mt-1 animate-fade-in">
+                <div class="grid grid-cols-2 gap-3">
+                    <!-- Left Card: TBC Salom -->
+                    <div onclick="switchTab('kartalar')" class="bg-[#222222] hover:bg-[#292929] active:scale-[0.98] transition rounded-[24px] p-4 h-[195px] flex flex-col justify-between cursor-pointer border border-white/5">
+                        <!-- Mini Striped TBC Visa Card Icon -->
+                        <div class="w-12 h-9 rounded-lg bg-white overflow-hidden flex shadow">
+                            <div class="w-1 h-full bg-[#10b981]"></div>
+                            <div class="w-1 h-full bg-[#3b82f6]"></div>
+                            <div class="w-1 h-full bg-[#ec4899]"></div>
+                            <div class="w-1 h-full bg-[#f59e0b]"></div>
+                            <div class="flex-1 flex items-end justify-end p-1">
+                                <span class="text-[6px] font-black text-slate-800">VISA</span>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-[13px] text-neutral-400 font-medium">TBC Salom</p>
+                            <p id="salomCardMiniBalance" class="text-[17px] font-bold text-white mt-0.5">0 UZS</p>
+                        </div>
+                    </div>
+
+                    <!-- Right Card: Kredit kartasi Osmon -->
+                    <div onclick="openModal('osmonCardModal')" class="bg-gradient-to-b from-[#49535c] to-[#2b3136] hover:brightness-105 active:scale-[0.98] transition rounded-[24px] p-4 h-[195px] relative overflow-hidden flex flex-col justify-between cursor-pointer border border-white/10">
+                        <!-- Top Left + Button -->
+                        <div class="w-9 h-9 rounded-full bg-white text-[#121212] flex items-center justify-center shadow-md relative z-10">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
+                            </svg>
+                        </div>
+                        <!-- Angled Cyan/Silver TBC Osmon Card Visual -->
+                        <div class="absolute -right-6 top-3 w-32 h-24 rounded-xl rotate-[16deg] overflow-hidden shadow-xl border border-white/20">
+                            <div class="h-1/2 bg-[#56c8d8] p-2 flex justify-between items-start">
+                                <span class="text-[7px] font-bold text-white">▲ TBC</span>
+                            </div>
+                            <div class="h-1/2 bg-gradient-to-r from-slate-300 to-slate-400 p-2">
+                                <div class="w-4 h-3 rounded-[2px] bg-amber-200/90 border border-slate-500/30"></div>
+                            </div>
+                        </div>
+                        <div class="relative z-10 mt-auto">
+                            <p class="text-[12px] text-white/80 font-medium">Kredit kartasi</p>
+                            <p class="text-[12.5px] font-bold text-white leading-snug mt-0.5">Osmon oching va bonus sifatida 100 000 UZS oling</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daromad va Xarajatlar Hisoblagich Widget -->
+                <div onclick="openModal('incomeCalcModal')" class="bg-[#222222] hover:bg-[#292929] active:scale-[0.99] transition rounded-[24px] p-4 flex items-center justify-between cursor-pointer border border-white/5">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-2xl bg-tbcLime/15 text-tbcLime flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-[15px] font-semibold text-white">Daromad va byudjet kalkulyatori</h3>
+                            <p class="text-[12.5px] text-neutral-400 mt-0.5">Oylik daromad, soliq va jamg'armani hisoblang</p>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-neutral-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </div>
+
+                <!-- Quick Summary of Income vs Expense -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div onclick="openModal('quickIncomeModal')" class="bg-[#222222] rounded-[22px] p-4 border border-white/5 cursor-pointer hover:bg-[#282828] transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[12px] text-neutral-400">Kirimlar (oylik)</span>
+                            <span class="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xs font-bold">+</span>
+                        </div>
+                        <p id="homeTotalIncome" class="text-[16px] font-bold text-emerald-400 mt-2">205.00 UZS</p>
+                    </div>
+                    <div onclick="openModal('monitoringModal')" class="bg-[#222222] rounded-[22px] p-4 border border-white/5 cursor-pointer hover:bg-[#282828] transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[12px] text-neutral-400">Chiqimlar (oylik)</span>
+                            <span class="w-6 h-6 rounded-full bg-rose-500/15 text-rose-400 flex items-center justify-center text-xs font-bold">-</span>
+                        </div>
+                        <p id="homeTotalExpense" class="text-[16px] font-bold text-rose-400 mt-2">0.00 UZS</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: KARTALAR (Matches Screenshot 1 Layout!) -->
+            <div id="view-kartalar" class="tab-view hidden space-y-5 mt-1 animate-fade-in">
+                
+                <!-- Order / Add Card Banner -->
+                <div onclick="openModal('addCardModal')" class="bg-[#262626] hover:bg-[#2e2e2e] active:scale-[0.99] transition rounded-[24px] p-5 flex items-center justify-between gap-4 cursor-pointer">
+                    <p class="text-[15.5px] font-semibold leading-snug text-white">
+                        TBC kartasini buyurtma qiling yoki o'z kartangizni qo'shing
+                    </p>
+                    <button class="w-9 h-9 rounded-full bg-white text-[#121212] shrink-0 flex items-center justify-center shadow">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Dynamic Cards Container (Hisoblar, Debet kartalar, Boshqa banklar) -->
+                <div id="cardsListContainer" class="space-y-5"></div>
+            </div>
+
+            <!-- TAB 3: OMONATLAR (Deposits & Savings) -->
+            <div id="view-omonatlar" class="tab-view hidden space-y-4 mt-1 animate-fade-in">
+                <div class="bg-gradient-to-br from-[#1b362d] to-[#1d2422] rounded-[24px] p-5 border border-emerald-500/20">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-300 text-[11px] font-bold">Yillik 24% gacha</span>
+                        <span class="text-xs text-neutral-300">Kafolatlangan</span>
+                    </div>
+                    <h3 class="text-[18px] font-bold text-white mt-3">TBC Muddatli Omonat</h3>
+                    <p class="text-[13px] text-neutral-300/80 mt-1">Har kuni foiz hisoblanadi va istalgan vaqtda yechib olish mumkin.</p>
+                    <button onclick="openModal('openDepositModal')" class="mt-4 w-full py-3 rounded-2xl bg-white text-[#121212] font-semibold text-[14px] active:scale-95 transition">
+                        Omonat ochish
+                    </button>
+                </div>
+
+                <div>
+                    <h4 class="text-[13.5px] font-medium text-neutral-400 mb-2.5 px-1">Faol omonatlaringiz</h4>
+                    <div id="depositsListContainer" class="space-y-2.5"></div>
+                </div>
+            </div>
+
+            <!-- TAB 4: KREDITLAR (Loans & Calculator) -->
+            <div id="view-kreditlar" class="tab-view hidden space-y-4 mt-1 animate-fade-in">
+                <div class="bg-gradient-to-br from-[#1d2f47] to-[#1c222b] rounded-[24px] p-5 border border-blue-400/20">
+                    <span class="px-2.5 py-1 rounded-full bg-blue-400/20 text-blue-300 text-[11px] font-bold">50% gacha chegirma</span>
+                    <h3 class="text-[18px] font-bold text-white mt-3">Onlayn mikroqarz</h3>
+                    <p class="text-[13px] text-neutral-300/80 mt-1">100 000 UZS dan 50 000 000 UZS gacha 2 daqiqada kartangizga tushadi.</p>
+                    <button onclick="openModal('loanApplyModal')" class="mt-4 w-full py-3 rounded-2xl bg-white text-[#121212] font-semibold text-[14px] active:scale-95 transition">
+                        Kredit rasmiylashtirish
+                    </button>
+                </div>
+
+                <div>
+                    <h4 class="text-[13.5px] font-medium text-neutral-400 mb-2.5 px-1">Mavjud kreditlar</h4>
+                    <div id="loansListContainer" class="space-y-2.5"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FLOATING BOTTOM NAVIGATION DOCK -->
+        <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] glass-dock pt-6 pb-5 px-6 z-30 pointer-events-none">
+            <div class="flex items-center justify-between pointer-events-auto">
+                <!-- Left Circle Button: Analytics / Bar Chart -->
+                <button onclick="openModal('analyticsModal')" aria-label="Statistika" class="w-12 h-12 rounded-full bg-[#f5f5f7] hover:bg-white active:scale-90 transition shadow-xl flex items-center justify-center text-[#121212]">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect x="4" y="10" width="3.5" height="9" rx="1"/>
+                        <rect x="10.25" y="5" width="3.5" height="14" rx="1"/>
+                        <rect x="16.5" y="13" width="3.5" height="6" rx="1"/>
+                    </svg>
+                </button>
+
+                <!-- Center Pill Button: Lentangiz -->
+                <button onclick="openModal('feedModal')" class="px-9 py-3.5 rounded-full bg-[#f5f5f7] hover:bg-white active:scale-95 transition shadow-xl text-[#121212] font-bold text-[15px] tracking-tight">
+                    Lentangiz
+                </button>
+
+                <!-- Right Circle Button: ? AI Yordamchi -->
+                <button onclick="openModal('aiAssistantModal')" aria-label="Yordam va AI" class="w-12 h-12 rounded-full bg-[#f5f5f7] hover:bg-white active:scale-90 transition shadow-xl flex items-center justify-center text-[#121212]">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 9.5a2.5 2.5 0 014.9.8c0 1.7-2.4 2.2-2.4 3.7m0 3h.01"/>
+                    </svg>
+                </button>
+            </div>
+            <!-- iOS Home Indicator Bar -->
+            <div class="w-32 h-1 bg-white/80 rounded-full mx-auto mt-4"></div>
+        </div>
+
+        <!-- ==================== MODALS OVERLAY ==================== -->
+        <div id="modalBackdrop" onclick="closeAllModals(event)" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden items-end justify-center">
+            
+            <!-- 1. QUICK INCOME / TOP-UP MODAL -->
+            <div id="quickIncomeModal" class="modal-box hidden w-full max-w-[430px] bg-[#1c1c1e] rounded-t-[28px] p-5 pb-8 animate-slide-up border-t border-white/10">
+                <div class="w-10 h-1 bg-neutral-600 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold">Daromad / Pul qo'shish</h3>
+                    <button onclick="hideModals()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-neutral-300">✕</button>
+                </div>
+                <form onsubmit="handleAddIncome(event)" class="space-y-4">
+                    <div>
+                        <label class="text-xs text-neutral-400 block mb-1.5">Qaysi karta yoki hisobga?</label>
+                        <select id="incomeTargetCard" class="w-full bg-[#2c2c2e] text-white rounded-2xl px-4 py-3 text-sm outline-none border border-white/10"></select>
+                    </div>
+                    <div>
+                        <label class="text-xs text-neutral-400 block mb-1.5">Summa (UZS)</label>
+                        <input id="incomeAmountInput" type="number" step="0.01" min="1" placeholder="Masalan: 1500000" required class="w-full bg-[#2c2c2e] text-white rounded-2xl px-4 py-3 text-base font-bold outline-none border border-white/10">
+                        <div class="flex gap-2 mt-2">
+                            <button type="button" onclick="setInputVal('incomeAmountInput', 50000)" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-medium hover:bg-white/20">+50 000</button>
+                            <button type="button" onclick="setInputVal('incomeAmountInput', 500000)" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-medium hover:bg-white/20">+500 000</button>
+                            <button type="button" onclick="setInputVal('incomeAmountInput', 3000000)" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-medium hover:bg-white/20">+3 000 000</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs text-neutral-400 block mb-1.5">Daromad manbai / Izoh</label>
+                        <input id="incomeSourceInput" type="text" placeholder="Oylik maosh, Freelance, Bonus..." value="Oylik daromad" class="w-full bg-[#2c2c2e] text-white rounded-2xl px-4 py-3 text-sm outline-none border border-white/10">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-tbcLime text-[#121212] font-bold text-sm active:scale-98 transition">
+                        Hisobni to'ldirish
+                    </button>
+                </form>
+            </div>
+
+            <!-- 2. TO'LOVLAR (PAYMENTS) MODAL -->
+            <div id="paymentsModal" class="modal-box hidden w-full max-w-[430px] bg-[#1c1c1e] rounded-t-[28px] p-5 pb-8 animate-slide-up border-t border-white/10">
+                <div class="w-10 h-1 bg-neutral-600 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold">To'lovlar (2% keshbek)</h3>
+                    <button onclick="hideModals()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-neutral-300">✕</button>
+                </div>
+                <div class="grid grid-cols-4 gap-2 mb-4">
+                    <button type="button" onclick="selectPayCat('Mobil aloqa', this)" class="pay-cat-btn p-2.5 rounded-2xl bg-white text-[#121212] text-center text-xs font-semibold">📱 Aloqa</button>
+                    <button type="button" onclick="selectPayCat('Internet / Wi-Fi', this)" class="pay-cat-btn p-2.5 rounded-2xl bg-[#2c2c2e] text-neutral-300 text-center text-xs font-semibold">🌐 Internet</button>
+                    <button type="button" onclick="selectPayCat('Kommunal', this)" class="pay-cat-btn p-2.5 rounded-2xl bg-[#2c2c2e] text-neutral-300 text-center text-xs font-semibold">⚡ Kommunal</button>
+                    <button type="button" onclick="selectPayCat('Supermarket', this)" class="pay-cat-btn p-2.5 rounded-2xl bg-[#2c2c2e] text-neutral-300 text-center text-xs font-semibold">🛒 Do'kon</button>
+                </div>
+                <form onsubmit="handlePayment(event)" class="space-y-3.5">
+                    <input type="hidden" id="payCategoryInput" value="Mobil aloqa">
+                    <div>
+                        <label class="text-xs text-neutral-400 block mb-1">To'lov kartasi</label>
+                        <select id="payFromCard" class="w-full bg-[#2c2c2e] text-white rounded-2xl px-4 py-3 text-sm outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="text-xs text-neutral-400 block mb-1">Raqam yoki hisob raqami</label>
+                        <input id="payAccountInput" type="text" required placeholder="+998 90 123 45 67" value="+998 90 777 00 11" class="w-full bg-[#2c2c2e] text-white rounded-2xl px-4 py-3 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="text-xs text-neutral-400 block mb-1">To'lov summasi (UZS)</label>
+                        <input id="payAmountInput" type="number" step="0.01" min="1" required placeholder="100.00" class="w-full bg-[#2c2c2e] text-white rounded-2xl px-4 py-3 text-base font-bold outline-none">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-white text-[#121212] font-bold text-sm active:scale-98 transition">
+                        To'lash
+                    </button>
+                </form>
+            </div>
+
+            <!-- 3. O'TKAZMALAR (TRANSFERS) MODAL -->
+            <div id="transferModal" class="modal-box hidden w-full max-w-[430px] bg-[#1c1c1e] rounded-t-[28px] p-5 pb-8 animate-slide-up border-t border-white/10">
+                <div class="w-10 h-1 bg-neutral-600 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold">Pul o'tkazmalari</h3>
+                    <button onclick="hideModals()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-neutral-300">✕</button>
+                </div>
+                <form onsubmit="handleTransfer(event)" class="space-y-3.5">
+                    <div>
+                        <label class="text-xs text-neutral-400 block mb-1">Qayerdan</label>
+                        <select id="transferFromCard" class="w-full bg-[#2c2c2e] text-white rounded-2xl px-4 py-3 text-sm outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="text-xs text-neutral-400 block mb-1">Qayerga (O'z kartangiz yoki boshqa karta)</label>
+                        <select id="transferToType" onchange="toggleRecipientInput()" class="w-full bg-[#2c2c2e] text-white rounded-2xl px-4 py-3 text-sm outline-none mb-2">
+                            <option value="external">Boshqa karta raqamiga (0% komissiya)</option>
+                            <option value="own">O'z kartam / hisobimga</option>
+                        </select>
+                        <input id="transferExternalCard" type="text" placeholder="8600 •••• •••• 4412" value="9860 1201 4490 8821" class="w-full bg-[#2c2c2e] text-white rounded-2xl px-4 py-3 text-sm outline-none">
+                        <select id="transferToOwnCard" class="hidden w-full bg-[#2c2c2e] text-white rounded-2xl px-4 py-3 text-sm outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="text-xs text-neutral-400 block mb-1">O'tkazma summasi (UZS)</label>
+                        <input id="transferAmountInput" type="number" step="0.01" min="1" required placeholder="50.00" class="w-full bg-[#2c2c2e] text-white rounded-2xl px-4 py-3 text-base font-bold outline-none">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-white text-[#121212] font-bold text-sm active:scale-98 transition">
+                        O'tkazish
+                    </button>
+                </form>
+            </div>
+
+            <!-- 4. PAYME GO QR MODAL -->
+            <div id="paymeGoModal" class="modal-box hidden w-full max-w-[430px] bg-[#1c1c1e] rounded-t-[28px] p-5 pb-8 animate-slide-up border-t border-white/10 text-center">
+                <div class="w-10 h-1 bg-neutral-600 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-lg font-bold">payme go — QR to'lov</h3>
+                    <button onclick="hideModals()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-neutral-300">✕</button>
+                </div>
+                <p class="text-xs text-neutral-400 mb-4">Kassirga QR-kodni ko'rsating yoki tezkor QR to'lovni sinab ko'ring</p>
+                <div class="bg-white p-5 rounded-3xl inline-block mx-auto shadow-lg">
+                    <!-- Stylized QR SVG -->
+                    <svg class="w-44 h-44 text-[#121212]" viewBox="0 0 100 100" fill="currentColor">
+                        <path d="M10 10h25v25H10V10zm5 5v15h15V15H15zm5 5h5v5h-5v-5zm45-10h25v25H65V10zm5 5v15h15V15H70zm5 5h5v5h-5v-5zM10 65h25v25H10V65zm5 5v15h15V70H15zm5 5h5v5h-5v-5zm25-65h5v10h-5V10zm10 5h5v15h-5V15zm-15 15h10v5H40v-5zm-30 15h15v5H10v-5zm20 0h10v10H30V45zm15 5h15v5H45v-5zm20-5h10v15H65V45zm15 5h10v5H80v-5zM45 65h10v10H45V65zm15 5h15v5H60v-5zm20 0h10v20H80V70zm-35 15h15v5H45v-5zm20 0h10v5H65v-5z"/>
+                    </svg>
+                </div>
+                <div class="mt-4">
+                    <button onclick="simulateQrPayment()" class="w-full py-3.5 rounded-2xl bg-tbcCyan text-[#121212] font-bold text-sm active:scale-98 transition">
+                        QR orqali 25.00 UZS to'lovni sinash
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5. ADD NEW CARD MODAL -->
+            <div id="addCardModal" class="modal-box hidden w-full max-w-[430px] bg-[#1c1c1e] rounded-t-[28px] p-5 pb-8 animate-slide-up border-t border-white/10">
+                <div class="w-10 h-1 bg-neutral-600 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold">Yangi karta qo'shish</h3>
+                    <button onclick="hideModals()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-neutral-300">✕</button>
+                </div>
+                <form onsubmit="handleAddCard(event)" class="space-y-3.5">
+                    <div>
+                        <label class="text-xs text-neutral-400 block mb-1">Karta nomi</label>
+                        <input id="newCardName" type="text" required placeholder="Uzcard, TBC Salom, Kapitalbank..." class="w-full bg-[#2c2c2e] text-white rounded-2xl px-4 py-3 text-sm outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs text-neutral-400 block mb-1">Bo'lim</label>
+                            <select id="newCardSection" class="w-full bg-[#2c2c2e] text-white rounded-2xl px-4 py-3 text-sm outline-none">
+                                <option value="debet">Debet kartalar</option>
+                                <option value="other">Boshqa banklar</option>
+                                <option value="hisob">Hisoblar</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs text-neutral-400 block mb-1">Oxirgi 4 raqam</label>
+                            <input id="newCardLast4" type="text" maxlength="4" pattern="\d{4}" required placeholder="4589" class="w-full bg-[#2c2c2e] text-white rounded-2xl px-4 py-3 text-sm outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs text-neutral-400 block mb-1">Boshlang'ich balans (UZS)</label>
+                        <input id="newCardBalance" type="number" step="0.01" min="0" value="0" required class="w-full bg-[#2c2c2e] text-white rounded-2xl px-4 py-3 text-base font-bold outline-none">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-white text-[#121212] font-bold text-sm active:scale-98 transition">
+                        Kartani saqlash
+                    </button>
+                </form>
+            </div>
+
+            <!-- 6. CARD DETAILS MODAL -->
+            <div id="cardDetailModal" class="modal-box hidden w-full max-w-[430px] bg-[#1c1c1e] rounded-t-[28px] p-5 pb-8 animate-slide-up border-t border-white/10">
+                <div class="w-10 h-1 bg-neutral-600 rounded-full mx-auto mb-4"></div>
+                <div id="cardDetailContent"></div>
+            </div>
+
+            <!-- 7. MONITORING & TRANSACTIONS HISTORY MODAL -->
+            <div id="monitoringModal" class="modal-box hidden w-full max-w-[430px] bg-[#1c1c1e] rounded-t-[28px] p-5 pb-8 max-h-[85vh] overflow-y-auto animate-slide-up border-t border-white/10">
+                <div class="w-10 h-1 bg-neutral-600 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold">Monitoring</h3>
+                    <button onclick="hideModals()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-neutral-300">✕</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 mb-4">
+                    <div class="bg-[#262626] p-3.5 rounded-2xl">
+                        <span class="text-xs text-neutral-400">Jami kirim</span>
+                        <p id="monIncome" class="text-base font-bold text-emerald-400 mt-1">0.00 UZS</p>
+                    </div>
+                    <div class="bg-[#262626] p-3.5 rounded-2xl">
+                        <span class="text-xs text-neutral-400">Jami chiqim</span>
+                        <p id="monExpense" class="text-base font-bold text-rose-400 mt-1">0.00 UZS</p>
+                    </div>
+                </div>
+                <div id="transactionsList" class="space-y-2.5"></div>
+            </div>
+
+            <!-- 8. INCOME & BUDGET CALCULATOR MODAL -->
+            <div id="incomeCalcModal" class="modal-box hidden w-full max-w-[430px] bg-[#1c1c1e] rounded-t-[28px] p-5 pb-8 max-h-[88vh] overflow-y-auto animate-slide-up border-t border-white/10">
+                <div class="w-10 h-1 bg-neutral-600 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold">Daromad va Byudjet Hisoblagich</h3>
+                    <button onclick="hideModals()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-neutral-300">✕</button>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-xs text-neutral-400 block mb-1">Oylik daromadingiz (UZS)</label>
+                        <input id="calcSalaryInput" type="number" value="5000000" oninput="recalcBudget()" class="w-full bg-[#2c2c2e] text-white rounded-2xl px-4 py-3 text-lg font-bold outline-none">
+                    </div>
+                    <div>
+                        <label class="text-xs text-neutral-400 block mb-1">Kunlik qo'shimcha daromad (UZS)</label>
+                        <input id="calcSideInput" type="number" value="50000" oninput="recalcBudget()" class="w-full bg-[#2c2c2e] text-white rounded-2xl px-4 py-3 text-base font-bold outline-none">
+                    </div>
+                    <!-- 50 / 30 / 20 Smart Breakdown -->
+                    <div class="bg-[#262626] rounded-2xl p-4 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-neutral-400">Jami oylik tushum (30 kun):</span>
+                            <span id="calcTotalMonthly" class="text-base font-bold text-tbcLime">6 500 000 UZS</span>
+                        </div>
+                        <div class="h-px bg-white/10"></div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-neutral-300">🏠 Asosiy xarajatlar (50%):</span>
+                            <span id="calcNeeds" class="font-semibold text-white">3 250 000 UZS</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-neutral-300">🎯 Shaxsiy istaklar (30%):</span>
+                            <span id="calcWants" class="font-semibold text-white">1 950 000 UZS</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-emerald-400">💰 Jamg'arma / Omonat (20%):</span>
+                            <span id="calcSavings" class="font-bold text-emerald-400">1 300 000 UZS</span>
+                        </div>
+                        <div class="flex justify-between text-xs pt-1 border-t border-white/5">
+                            <span class="text-neutral-400">📅 1 yillik sof jamg'arma:</span>
+                            <span id="calcYearly" class="font-bold text-tbcCyan">15 600 000 UZS</span>
+                        </div>
+                    </div>
+                    <button onclick="applyCalcToBalance()" class="w-full py-3.5 rounded-2xl bg-tbcLime text-[#121212] font-bold text-sm active:scale-98 transition">
+                        Hisoblangan oylik daromadni balansga qo'shish
+                    </button>
+                </div>
+            </div>
+
+            <!-- 9. LOAN APPLICATION MODAL -->
+            <div id="loanApplyModal" class="modal-box hidden w-full max-w-[430px] bg-[#1c1c1e] rounded-t-[28px] p-5 pb-8 animate-slide-up border-t border-white/10">
+                <div class="w-10 h-1 bg-neutral-600 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold">Onlayn kredit olish</h3>
+                    <button onclick="hideModals()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-neutral-300">✕</button>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-neutral-400">Kredit summasi</span>
+                            <span id="loanAmountLabel" class="font-bold text-white">2 000 000 UZS</span>
+                        </div>
+                        <input id="loanAmountSlider" type="range" min="100000" max="20000000" step="100000" value="2000000" oninput="updateLoanCalc()" class="w-full accent-white">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-neutral-400">Muddat (oy)</span>
+                            <span id="loanMonthsLabel" class="font-bold text-white">12 oy</span>
+                        </div>
+                        <input id="loanMonthsSlider" type="range" min="3" max="36" step="3" value="12" oninput="updateLoanCalc()" class="w-full accent-white">
+                    </div>
+                    <div class="bg-[#262626] p-4 rounded-2xl flex justify-between items-center">
+                        <div>
+                            <span class="text-xs text-neutral-400">Oylik to'lov (50% chegirma bilan)</span>
+                            <p id="loanMonthlyPayment" class="text-lg font-bold text-tbcLime mt-0.5">185 000 UZS</p>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-semibold">14% yillik</span>
+                    </div>
+                    <button onclick="confirmLoan()" class="w-full py-3.5 rounded-2xl bg-white text-[#121212] font-bold text-sm active:scale-98 transition">
+                        Kartaga o'tkazish
+                    </button>
+                </div>
+            </div>
+
+            <!-- 10. OPEN DEPOSIT MODAL -->
+            <div id="openDepositModal" class="modal-box hidden w-full max-w-[430px] bg-[#1c1c1e] rounded-t-[28px] p-5 pb-8 animate-slide-up border-t border-white/10">
+                <div class="w-10 h-1 bg-neutral-600 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold">Yangi omonat ochish (24%)</h3>
+                    <button onclick="hideModals()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-neutral-300">✕</button>
+                </div>
+                <form onsubmit="handleOpenDeposit(event)" class="space-y-4">
+                    <div>
+                        <label class="text-xs text-neutral-400 block mb-1">Qaysi kartadan yechilsin?</label>
+                        <select id="depositFromCard" class="w-full bg-[#2c2c2e] text-white rounded-2xl px-4 py-3 text-sm outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="text-xs text-neutral-400 block mb-1">Omonat summasi (UZS)</label>
+                        <input id="depositAmountInput" type="number" step="0.01" min="10" required placeholder="100.00" class="w-full bg-[#2c2c2e] text-white rounded-2xl px-4 py-3 text-base font-bold outline-none">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-400 text-[#121212] font-bold text-sm active:scale-98 transition">
+                        Omonatni ochish
+                    </button>
+                </form>
+            </div>
+
+            <!-- 11. ANALYTICS MODAL (Left Floating Button) -->
+            <div id="analyticsModal" class="modal-box hidden w-full max-w-[430px] bg-[#1c1c1e] rounded-t-[28px] p-5 pb-8 animate-slide-up border-t border-white/10">
+                <div class="w-10 h-1 bg-neutral-600 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold">Moliya tahlili</h3>
+                    <button onclick="hideModals()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-neutral-300">✕</button>
+                </div>
+                <div id="analyticsContent" class="space-y-4"></div>
+            </div>
+
+            <!-- 12. LENTANGIZ (FEED) MODAL (Center Floating Pill) -->
+            <div id="feedModal" class="modal-box hidden w-full max-w-[430px] bg-[#1c1c1e] rounded-t-[28px] p-5 pb-8 max-h-[82vh] overflow-y-auto animate-slide-up border-t border-white/10">
+                <div class="w-10 h-1 bg-neutral-600 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold">Lentangiz</h3>
+                    <button onclick="hideModals()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-neutral-300">✕</button>
+                </div>
+                <div id="feedList" class="space-y-3"></div>
+            </div>
+
+            <!-- 13. AI ASSISTANT MODAL (Right ? Button) -->
+            <div id="aiAssistantModal" class="modal-box hidden w-full max-w-[430px] bg-[#1c1c1e] rounded-t-[28px] p-5 pb-8 animate-slide-up border-t border-white/10">
+                <div class="w-10 h-1 bg-neutral-600 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-full bg-tbcCyan/20 text-tbcCyan flex items-center justify-center text-xs font-bold">AI</span>
+                        <h3 class="text-base font-bold">TBC Moliyaviy AI Yordamchi</h3>
+                    </div>
+                    <button onclick="hideModals()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-neutral-300">✕</button>
+                </div>
+                <div id="aiChatMessages" class="bg-[#141414] rounded-2xl p-3.5 h-56 overflow-y-auto space-y-2.5 text-xs mb-3">
+                    <div class="bg-[#262626] p-3 rounded-2xl rounded-tl-none text-neutral-200 leading-relaxed">
+                        Assalomu alaykum! Men sizning shaxsiy moliyaviy yordamchingizman. Balansingiz, daromadingiz yoki xarajatlaringiz haqida so'rang.
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5 mb-2.5">
+                    <button onclick="askAi('Balansim qancha?')" class="px-2.5 py-1.5 rounded-xl bg-white/10 text-[11px] hover:bg-white/20">Balansim qancha?</button>
+                    <button onclick="askAi('Daromad maslahati')" class="px-2.5 py-1.5 rounded-xl bg-white/10 text-[11px] hover:bg-white/20">Daromad maslahati</button>
+                    <button onclick="askAi('Omonat foydasi')" class="px-2.5 py-1.5 rounded-xl bg-white/10 text-[11px] hover:bg-white/20">Omonat foydasi</button>
+                </div>
+                <form onsubmit="handleAiSubmit(event)" class="flex gap-2">
+                    <input id="aiUserInput" type="text" placeholder="Savol yozing..." class="flex-1 bg-[#2c2c2e] text-white rounded-2xl px-4 py-2.5 text-sm outline-none">
+                    <button type="submit" class="px-4 py-2.5 rounded-2xl bg-white text-[#121212] font-bold text-sm">→</button>
+                </form>
+            </div>
+
+            <!-- 14. PROFILE & RESET MODAL (MR Avatar) -->
+            <div id="profileModal" class="modal-box hidden w-full max-w-[430px] bg-[#1c1c1e] rounded-t-[28px] p-5 pb-8 animate-slide-up border-t border-white/10">
+                <div class="w-10 h-1 bg-neutral-600 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold">Profil va Sozlamalar</h3>
+                    <button onclick="hideModals()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-neutral-300">✕</button>
+                </div>
+                <div class="flex items-center gap-3.5 bg-[#262626] p-4 rounded-2xl mb-4">
+                    <div class="w-12 h-12 rounded-full avatar-gradient flex items-center justify-center font-bold text-white">MR</div>
+                    <div>
+                        <p class="font-bold text-white">Mijoz (MR)</p>
+                        <p class="text-xs text-emerald-400">Identifikatsiyadan o'tgan • TBC Salom</p>
+                    </div>
+                </div>
+                <button onclick="resetDemoState()" class="w-full py-3.5 rounded-2xl bg-rose-500/20 text-rose-300 border border-rose-500/30 font-semibold text-sm active:scale-98 transition">
+                    Boshlang'ich holatga qaytarish (205.00 UZS)
+                </button>
+            </div>
+
+            <!-- 15. OSMON CREDIT CARD PROMO MODAL -->
+            <div id="osmonCardModal" class="modal-box hidden w-full max-w-[430px] bg-[#1c1c1e] rounded-t-[28px] p-5 pb-8 animate-slide-up border-t border-white/10">
+                <div class="w-10 h-1 bg-neutral-600 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-lg font-bold">TBC Osmon Kredit Kartasi</h3>
+                    <button onclick="hideModals()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-neutral-300">✕</button>
+                </div>
+                <p class="text-sm text-neutral-300 leading-relaxed mb-4">
+                    55 kungacha foizsiz davr va kartani ochganingiz uchun <strong class="text-tbcLime">100 000 UZS</strong> xush kelibsiz bonusi!
+                </p>
+                <button onclick="claimOsmonCard()" class="w-full py-3.5 rounded-2xl bg-tbcCyan text-[#121212] font-bold text-sm active:scale-98 transition">
+                    Osmon kartasini ochish (+100 000 UZS bonus)
+                </button>
+            </div>
+
+            <!-- 16. PROMO SALOM MODAL -->
+            <div id="promoSalomModal" class="modal-box hidden w-full max-w-[430px] bg-[#1c1c1e] rounded-t-[28px] p-5 pb-8 animate-slide-up border-t border-white/10">
+                <div class="w-10 h-1 bg-neutral-600 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-lg font-bold">TBC Salom — 2% Keshbek</h3>
+                    <button onclick="hideModals()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-neutral-300">✕</button>
+                </div>
+                <p class="text-sm text-neutral-300 leading-relaxed mb-4">
+                    Ilovadagi barcha "To'lovlar" bo'limi orqali amalga oshirilgan xaridlardan avtomatik 2% keshbek balansingizga qaytariladi.
+                </p>
+                <button onclick="hideModals(); openModal('paymentsModal')" class="w-full py-3.5 rounded-2xl bg-white text-[#121212] font-bold text-sm">
+                    To'lovga o'tish
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ==================== INITIAL STATE (MATCHING SCREENSHOTS EXACTLY) ====================
+        const DEFAULT_STATE = {
+            hideBalance: false,
+            cashbackPoints: 0,
+            cards: [
+                {
+                    id: 'acc_8001',
+                    section: 'hisob',
+                    name: 'Joriy hisobraqam',
+                    balance: 0.10,
+                    last4: '8001',
+                    style: 'tbc_account',
+                    frozen: false
+                },
+                {
+                    id: 'card_7297',
+                    section: 'debet',
+                    name: 'Humo virtual',
+                    balance: 204.90,
+                    last4: '7297',
+                    style: 'humo_lime',
+                    frozen: false
+                },
+                {
+                    id: 'card_1283',
+                    section: 'debet',
+                    name: 'TBC Salom Visa',
+                    balance: 0.00,
+                    last4: '1283',
+                    style: 'salom_visa',
+                    frozen: false
+                },
+                {
+                    id: 'card_nbu',
+                    section: 'other',
+                    name: 'NBU',
+                    balance: 0.00,
+                    last4: '5510',
+                    style: 'nbu_gold',
+                    frozen: false
+                }
+            ],
+            deposits: [],
+            loans: [],
+            transactions: [
+                {
+                    id: 'tx_1',
+                    type: 'income',
+                    title: 'Boshlang\'ich balans (Humo virtual)',
+                    amount: 204.90,
+                    date: 'Bugun, 11:45',
+                    cardName: 'Humo virtual *7297'
+                },
+                {
+                    id: 'tx_2',
+                    type: 'income',
+                    title: 'Hisobraqam qoldig\'i',
+                    amount: 0.10,
+                    date: 'Bugun, 11:40',
+                    cardName: 'Joriy hisobraqam *8001'
+                }
+            ]
+        };
+
+        let state = loadState();
+        let activeTab = 'all';
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('tbc_payme_uz_state_v1');
+                if (saved) return JSON.parse(saved);
+            } catch (e) {
+                console.error(e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('tbc_payme_uz_state_v1', JSON.stringify(state));
+            } catch (e) {
+                console.error(e);
+            }
+            renderAll();
+        }
+
+        function resetDemoState() {
+            state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            saveState();
+            hideModals();
+            showToast('Ilova boshlang\'ich holatga qaytarildi (205.00 UZS)');
+        }
+
+        // ==================== FORMATTING HELPERS ====================
+        function formatUZS(num, decimals = 2) {
+            const fixed = Number(num || 0).toFixed(decimals);
+            const parts = fixed.split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+            return decimals > 0 ? `${parts[0]}.${parts[1]} UZS` : `${parts[0]} UZS`;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toastText');
+            toastText.textContent = msg;
+            toast.classList.remove('hidden', 'toast-active');
+            toast.classList.add('flex');
+            void toast.offsetWidth; // trigger reflow
+            toast.classList.add('toast-active');
+        }
+
+        function setInputVal(id, val) {
+            document.getElementById(id).value = val;
+        }
+
+        // ==================== RENDERING ENGINE ====================
+        function renderAll() {
+            // 1. Total Balance
+            const total = state.cards.reduce((sum, c) => sum + Number(c.balance), 0);
+            const balanceEl = document.getElementById('totalBalanceDisplay');
+            balanceEl.textContent = state.hideBalance ? '•••••• UZS' : formatUZS(total, 2);
+
+            document.getElementById('cashbackPointsText').textContent = state.cashbackPoints;
+
+            // 2. TBC Salom Mini Card on Home
+            const salomCard = state.cards.find(c => c.id === 'card_1283') || state.cards[0];
+            document.getElementById('salomCardMiniBalance').textContent = state.hideBalance
+                ? '•••• UZS'
+                : (salomCard.balance === 0 ? '0 UZS' : formatUZS(salomCard.balance, 2));
+
+            // 3. Income & Expense Totals
+            const totalIn = state.transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+            const totalOut = state.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+            document.getElementById('homeTotalIncome').textContent = formatUZS(totalIn, 2);
+            document.getElementById('homeTotalExpense').textContent = formatUZS(totalOut, 2);
+
+            // 4. Render Cards Tab (Screenshot 1 structure)
+            renderCardsTab();
+
+            // 5. Render Deposits & Loans
+            renderDeposits();
+            renderLoans();
+        }
+
+        function getCardThumbnailHTML(style) {
+            if (style === 'tbc_account') {
+                return `
+                    <div class="w-[54px] h-[36px] rounded-[10px] bg-[#2a2a2c] border border-white/10 flex items-center justify-center shrink-0">
+                        <div class="w-5 h-5 rounded-md bg-white flex items-center justify-center">
+                            <div class="w-2 h-2 rounded-full bg-[#121212]"></div>
+                        </div>
+                    </div>
+                `;
+            }
+            if (style === 'humo_lime') {
+                return `
+                    <div class="w-[54px] h-[36px] rounded-[10px] bg-[#c8f028] p-1.5 flex flex-col justify-between shrink-0 relative overflow-hidden">
+                        <div class="w-2.5 h-2.5 text-[#121212]">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 20h20L12 2z"/></svg>
+                        </div>
+                        <span class="text-[9px] font-black text-[#121212] self-end leading-none">H</span>
+                    </div>
+                `;
+            }
+            if (style === 'salom_visa') {
+                return `
+                    <div class="w-[54px] h-[36px] rounded-[10px] bg-white overflow-hidden flex shrink-0">
+                        <div class="w-1.5 h-full bg-[#10b981]"></div>
+                        <div class="w-1.5 h-full bg-[#3b82f6]"></div>
+                        <div class="w-1.5 h-full bg-[#ec4899]"></div>
+                        <div class="w-1.5 h-full bg-[#f59e0b]"></div>
+                        <div class="flex-1 flex items-end justify-end p-1">
+                            <span class="text-[7px] font-black text-slate-900 tracking-tighter">VISA</span>
+                        </div>
+                    </div>
+                `;
+            }
+            // NBU or Custom Gold/Blue Card
+            return `
+                <div class="w-[54px] h-[36px] rounded-[10px] bg-gradient-to-br from-[#c99b63] to-[#9b703e] p-1.5 flex flex-col justify-between shrink-0">
+                    <div class="w-3 h-3 rounded-xs bg-white/80 flex items-center justify-center text-[7px] font-bold text-[#7c5324]">III</div>
+                    <span class="text-[7px] font-bold text-white/90 self-end">UZ</span>
+                </div>
+            `;
+        }
+
+        function renderCardsTab() {
+            const container = document.getElementById('cardsListContainer');
+            const sections = [
+                { key: 'hisob', label: 'Hisoblar' },
+                { key: 'debet', label: 'Debet kartalar' },
+                { key: 'other', label: 'Boshqa banklar' }
+            ];
+
+            let html = '';
+            sections.forEach(sec => {
+                const items = state.cards.filter(c => c.section === sec.key);
+                if (items.length === 0) return;
+
+                html += `<div>
+                    <h4 class="text-[13.5px] font-medium text-neutral-400 mb-2.5 px-1">${sec.label}</h4>
+                    <div class="space-y-2.5">`;
+
+                items.forEach(card => {
+                    const balText = state.hideBalance ? '•••••• UZS' : formatUZS(card.balance, 2);
+                    html += `
+                        <div onclick="openCardDetail('${card.id}')" class="bg-[#262626] hover:bg-[#2e2e2e] active:scale-[0.99] transition rounded-[24px] p-4 flex items-center gap-4 cursor-pointer relative">
+                            ${getCardThumbnailHTML(card.style)}
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <p class="text-[13px] font-medium text-neutral-400 truncate">${card.name}</p>
+                                    ${card.frozen ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-semibold">Muzlatilgan</span>' : ''}
+                                </div>
+                                <p class="text-[17px] font-bold text-white mt-0.5 tracking-tight">${balText}</p>
+                                <p class="text-[13px] font-semibold text-neutral-400 mt-0.5">*${card.last4}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `</div></div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function renderDeposits() {
+            const container = document.getElementById('depositsListContainer');
+            if (state.deposits.length === 0) {
+                container.innerHTML = `<div class="bg-[#222222] rounded-2xl p-4 text-center text-xs text-neutral-400">Hozircha faol omonatlar yo'q</div>`;
+                return;
+            }
+            container.innerHTML = state.deposits.map(dep => `
+                <div class="bg-[#262626] rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-bold text-white">TBC Muddatli (24%)</p>
+                        <p class="text-xs text-emerald-400 mt-0.5">Kutilayotgan yillik daromad: +${formatUZS(dep.amount * 0.24, 2)}</p>
+                    </div>
+                    <p class="text-base font-bold text-white">${formatUZS(dep.amount, 2)}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderLoans() {
+            const container = document.getElementById('loansListContainer');
+            if (state.loans.length === 0) {
+                container.innerHTML = `<div class="bg-[#222222] rounded-2xl p-4 text-center text-xs text-neutral-400">Sizda faol kreditlar mavjud emas</div>`;
+                return;
+            }
+            container.innerHTML = state.loans.map(loan => `
+                <div class="bg-[#262626] rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-bold text-white">Onlayn mikroqarz (${loan.months} oy)</p>
+                        <p class="text-xs text-neutral-400 mt-0.5">Oylik to'lov: ${formatUZS(loan.monthly, 0)}</p>
+                    </div>
+                    <p class="text-base font-bold text-amber-300">${formatUZS(loan.amount, 0)}</p>
+                </div>
+            `).join('');
+        }
+
+        // ==================== TAB SWITCHING ====================
+        function switchTab(tabName) {
+            activeTab = tabName;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = 'tab-btn shrink-0 px-4 py-2.5 rounded-full text-[13.5px] font-semibold transition bg-[#f5f5f7] text-[#121212]';
+                } else {
+                    btn.className = 'tab-btn shrink-0 px-4 py-2.5 rounded-full text-[13.5px] font-semibold transition bg-[#262626] text-neutral-300 hover:bg-[#303030]';
+                }
+            });
+
+            document.querySelectorAll('.tab-view').forEach(view => view.classList.add('hidden'));
+            document.getElementById('view-' + tabName).classList.remove('hidden');
+        }
+
+        function toggleBalanceVisibility() {
+            state.hideBalance = !state.hideBalance;
+            saveState();
+        }
+
+        // ==================== MODAL CONTROLS ====================
+        function populateCardSelects() {
+            const optionsHtml = state.cards.map(c =>
+                `<option value="${c.id}">${c.name} (*${c.last4}) — ${formatUZS(c.balance, 2)}</option>`
+            ).join('');
+
+            ['incomeTargetCard', 'payFromCard', 'transferFromCard', 'transferToOwnCard', 'depositFromCard'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = optionsHtml;
+            });
+        }
+
+        function openModal(modalId) {
+            populateCardSelects();
+            const backdrop = document.getElementById('modalBackdrop');
+            backdrop.classList.remove('hidden');
+            backdrop.classList.add('flex');
+
+            document.querySelectorAll('.modal-box').forEach(m => m.classList.add('hidden'));
+            const target = document.getElementById(modalId);
+            if (target) target.classList.remove('hidden');
+
+            if (modalId === 'monitoringModal') renderMonitoring();
+            if (modalId === 'analyticsModal') renderAnalytics();
+            if (modalId === 'feedModal') renderFeed();
+            if (modalId === 'incomeCalcModal') recalcBudget();
+            if (modalId === 'loanApplyModal') updateLoanCalc();
+        }
+
+        function hideModals() {
+            const backdrop = document.getElementById('modalBackdrop');
+            backdrop.classList.add('hidden');
+            backdrop.classList.remove('flex');
+            document.querySelectorAll('.modal-box').forEach(m => m.classList.add('hidden'));
+        }
+
+        function closeAllModals(e) {
+            if (e.target.id === 'modalBackdrop') hideModals();
+        }
+
+        // ==================== TRANSACTIONS & ACTIONS ====================
+        function addTransaction(type, title, amount, cardName) {
+            const now = new Date();
+            const timeStr = `Bugun, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            state.transactions.unshift({
+                id: 'tx_' + Date.now(),
+                type,
+                title,
+                amount: Number(amount),
+                date: timeStr,
+                cardName
+            });
+        }
+
+        function handleAddIncome(e) {
+            e.preventDefault();
+            const cardId = document.getElementById('incomeTargetCard').value;
+            const amount = parseFloat(document.getElementById('incomeAmountInput').value);
+            const source = document.getElementById('incomeSourceInput').value || 'Kirim';
+
+            if (!amount || amount <= 0) return;
+            const card = state.cards.find(c => c.id === cardId);
+            if (!card) return;
+
+            card.balance = Number((card.balance + amount).toFixed(2));
+            addTransaction('income', source, amount, `${card.name} *${card.last4}`);
+            saveState();
+            hideModals();
+            showToast(`+${formatUZS(amount, 2)} qo'shildi!`);
+        }
+
+        function selectPayCat(cat, btn) {
+            document.getElementById('payCategoryInput').value = cat;
+            document.querySelectorAll('.pay-cat-btn').forEach(b => {
+                b.className = 'pay-cat-btn p-2.5 rounded-2xl bg-[#2c2c2e] text-neutral-300 text-center text-xs font-semibold';
+            });
+            btn.className = 'pay-cat-btn p-2.5 rounded-2xl bg-white text-[#121212] text-center text-xs font-semibold';
+        }
+
+        function handlePayment(e) {
+            e.preventDefault();
+            const cardId = document.getElementById('payFromCard').value;
+            const cat = document.getElementById('payCategoryInput').value;
+            const acc = document.getElementById('payAccountInput').value;
+            const amount = parseFloat(document.getElementById('payAmountInput').value);
+
+            const card = state.cards.find(c => c.id === cardId);
+            if (!card) return;
+            if (card.frozen) {
+                showToast('Karta muzlatilgan! Avval blokdan chiqaring.');
+                return;
+            }
+            if (card.balance < amount) {
+                showToast('Mablag\' yetarli emas!');
+                return;
+            }
+
+            card.balance = Number((card.balance - amount).toFixed(2));
+            const cashback = Number((amount * 0.02).toFixed(2));
+            state.cashbackPoints += Math.round(cashback);
+            addTransaction('expense', `${cat} (${acc})`, amount, `${card.name} *${card.last4}`);
+            saveState();
+            hideModals();
+            showToast(`To'landi: -${formatUZS(amount, 2)} (+${cashback} keshbek)`);
+        }
+
+        function toggleRecipientInput() {
+            const type = document.getElementById('transferToType').value;
+            document.getElementById('transferExternalCard').classList.toggle('hidden', type !== 'external');
+            document.getElementById('transferToOwnCard').classList.toggle('hidden', type !== 'own');
+        }
+
+        function handleTransfer(e) {
+            e.preventDefault();
+            const fromId = document.getElementById('transferFromCard').value;
+            const toType = document.getElementById('transferToType').value;
+            const amount = parseFloat(document.getElementById('transferAmountInput').value);
+
+            const fromCard = state.cards.find(c => c.id === fromId);
+            if (!fromCard || fromCard.balance < amount) {
+                showToast('Mablag\' yetarli emas!');
+                return;
+            }
+            if (fromCard.frozen) {
+                showToast('Karta muzlatilgan!');
+                return;
+            }
+
+            if (toType === 'own') {
+                const toId = document.getElementById('transferToOwnCard').value;
+                if (toId === fromId) {
+                    showToast('Boshqa kartani tanlang');
+                    return;
+                }
+                const toCard = state.cards.find(c => c.id === toId);
+                fromCard.balance = Number((fromCard.balance - amount).toFixed(2));
+                toCard.balance = Number((toCard.balance + amount).toFixed(2));
+                addTransaction('expense', `O'tkazma → ${toCard.name}`, amount, `${fromCard.name} *${fromCard.last4}`);
+                addTransaction('income', `O'tkazma ← ${fromCard.name}`, amount, `${toCard.name} *${toCard.last4}`);
+            } else {
+                const extCard = document.getElementById('transferExternalCard').value || 'Karta';
+                fromCard.balance = Number((fromCard.balance - amount).toFixed(2));
+                addTransaction('expense', `O'tkazma (${extCard.slice(-4)})`, amount, `${fromCard.name} *${fromCard.last4}`);
+            }
+
+            saveState();
+            hideModals();
+            showToast(`O'tkazma bajarildi: ${formatUZS(amount, 2)}`);
+        }
+
+        function simulateQrPayment() {
+            const card = state.cards.find(c => c.balance >= 25) || state.cards[0];
+            if (card.balance < 25) {
+                showToast('QR to\'lov uchun kamida 25 UZS kerak');
+                return;
+            }
+            card.balance = Number((card.balance - 25).toFixed(2));
+            addTransaction('expense', 'Payme Go QR xarid', 25, `${card.name} *${card.last4}`);
+            saveState();
+            hideModals();
+            showToast('Payme Go: -25.00 UZS to\'landi');
+        }
+
+        function handleAddCard(e) {
+            e.preventDefault();
+            const name = document.getElementById('newCardName').value;
+            const section = document.getElementById('newCardSection').value;
+            const last4 = document.getElementById('newCardLast4').value;
+            const balance = parseFloat(document.getElementById('newCardBalance').value) || 0;
+
+            const styleMap = {
+                hisob: 'tbc_account',
+                debet: 'salom_visa',
+                other: 'nbu_gold'
+            };
+
+            state.cards.push({
+                id: 'card_' + Date.now(),
+                section,
+                name,
+                balance,
+                last4,
+                style: styleMap[section],
+                frozen: false
+            });
+
+            if (balance > 0) {
+                addTransaction('income', `Yangi karta (${name})`, balance, `${name} *${last4}`);
+            }
+
+            saveState();
+            hideModals();
+            switchTab('kartalar');
+            showToast(`${name} (*${last4}) qo'shildi!`);
+        }
+
+        function openCardDetail(cardId) {
+            const card = state.cards.find(c => c.id === cardId);
+            if (!card) return;
+
+            const content = document.getElementById('cardDetailContent');
+            content.innerHTML = `
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        ${getCardThumbnailHTML(card.style)}
+                        <div>
+                            <h3 class="text-base font-bold text-white">${card.name}</h3>
+                            <p class="text-xs text-neutral-400">•••• •••• •••• ${card.last4}</p>
+                        </div>
+                    </div>
+                    <button onclick="hideModals()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-neutral-300">✕</button>
+                </div>
+                <div class="bg-[#262626] rounded-2xl p-4 mb-4">
+                    <span class="text-xs text-neutral-400">Joriy balans</span>
+                    <p class="text-2xl font-bold text-white mt-1">${formatUZS(card.balance, 2)}</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="quickTopUpCard('${card.id}', 100000)" class="py-3 rounded-2xl bg-tbcLime text-[#121212] font-bold text-xs active:scale-95 transition">
+                        +100 000 UZS qo'shish
+                    </button>
+                    <button onclick="toggleFreezeCard('${card.id}')" class="py-3 rounded-2xl bg-[#2c2c2e] text-white font-semibold text-xs active:scale-95 transition">
+                        ${card.frozen ? 'Blokdan chiqarish' : 'Kartani muzlatish'}
+                    </button>
+                </div>
+            `;
+            openModal('cardDetailModal');
+        }
+
+        function quickTopUpCard(cardId, amount) {
+            const card = state.cards.find(c => c.id === cardId);
+            if (!card) return;
+            card.balance = Number((card.balance + amount).toFixed(2));
+            addTransaction('income', 'Tezkor to\'ldirish', amount, `${card.name} *${card.last4}`);
+            saveState();
+            openCardDetail(cardId);
+            showToast(`+${formatUZS(amount, 0)} qo'shildi`);
+        }
+
+        function toggleFreezeCard(cardId) {
+            const card = state.cards.find(c => c.id === cardId);
+            if (!card) return;
+            card.frozen = !card.frozen;
+            saveState();
+            openCardDetail(cardId);
+            showToast(card.frozen ? 'Karta muzlatildi' : 'Karta faollashtirildi');
+        }
+
+        // ==================== CALCULATORS, LOANS & DEPOSITS ====================
+        function recalcBudget() {
+            const salary = parseFloat(document.getElementById('calcSalaryInput').value) || 0;
+            const sideDaily = parseFloat(document.getElementById('calcSideInput').value) || 0;
+            const totalMonthly = salary + (sideDaily * 30);
+
+            document.getElementById('calcTotalMonthly').textContent = formatUZS(totalMonthly, 0);
+            document.getElementById('calcNeeds').textContent = formatUZS(totalMonthly * 0.50, 0);
+            document.getElementById('calcWants').textContent = formatUZS(totalMonthly * 0.30, 0);
+            document.getElementById('calcSavings').textContent = formatUZS(totalMonthly * 0.20, 0);
+            document.getElementById('calcYearly').textContent = formatUZS(totalMonthly * 0.20 * 12, 0);
+        }
+
+        function applyCalcToBalance() {
+            const salary = parseFloat(document.getElementById('calcSalaryInput').value) || 0;
+            const sideDaily = parseFloat(document.getElementById('calcSideInput').value) || 0;
+            const totalMonthly = salary + (sideDaily * 30);
+            if (totalMonthly <= 0) return;
+
+            const card = state.cards.find(c => c.id === 'card_7297') || state.cards[0];
+            card.balance = Number((card.balance + totalMonthly).toFixed(2));
+            addTransaction('income', 'Oylik daromad kalkulyatori', totalMonthly, `${card.name} *${card.last4}`);
+            saveState();
+            hideModals();
+            showToast(`+${formatUZS(totalMonthly, 0)} balansga qo'shildi!`);
+        }
+
+        function updateLoanCalc() {
+            const amount = parseInt(document.getElementById('loanAmountSlider').value);
+            const months = parseInt(document.getElementById('loanMonthsSlider').value);
+            const annualRate = 0.14;
+            const monthly = (amount * (1 + annualRate * (months / 12))) / months;
+
+            document.getElementById('loanAmountLabel').textContent = formatUZS(amount, 0);
+            document.getElementById('loanMonthsLabel').textContent = `${months} oy`;
+            document.getElementById('loanMonthlyPayment').textContent = formatUZS(monthly, 0);
+        }
+
+        function confirmLoan() {
+            const amount = parseInt(document.getElementById('loanAmountSlider').value);
+            const months = parseInt(document.getElementById('loanMonthsSlider').value);
+            const monthly = (amount * (1 + 0.14 * (months / 12))) / months;
+
+            const targetCard = state.cards.find(c => c.id === 'card_1283') || state.cards[0];
+            targetCard.balance = Number((targetCard.balance + amount).toFixed(2));
+            state.loans.push({ amount, months, monthly });
+            addTransaction('income', `TBC Onlayn kredit (${months} oy)`, amount, `${targetCard.name} *${targetCard.last4}`);
+            saveState();
+            hideModals();
+            showToast(`Kredit tasdiqlandi: +${formatUZS(amount, 0)}`);
+        }
+
+        function handleOpenDeposit(e) {
+            e.preventDefault();
+            const cardId = document.getElementById('depositFromCard').value;
+            const amount = parseFloat(document.getElementById('depositAmountInput').value);
+            const card = state.cards.find(c => c.id === cardId);
+
+            if (!card || card.balance < amount) {
+                showToast('Kartada mablag\' yetarli emas!');
+                return;
+            }
+            card.balance = Number((card.balance - amount).toFixed(2));
+            state.deposits.push({ amount, rate: 24 });
+            addTransaction('expense', 'TBC Muddatli omonat (24%)', amount, `${card.name} *${card.last4}`);
+            saveState();
+            hideModals();
+            switchTab('omonatlar');
+            showToast(`Omonat ochildi: ${formatUZS(amount, 2)}`);
+        }
+
+        function claimOsmonCard() {
+            const exists = state.cards.find(c => c.name === 'TBC Osmon Kredit');
+            if (exists) {
+                showToast('Sizda Osmon kartasi allaqachon mavjud!');
+                hideModals();
+                return;
+            }
+            state.cards.push({
+                id: 'card_osmon',
+                section: 'debet',
+                name: 'TBC Osmon Kredit',
+                balance: 100000,
+                last4: '9901',
+                style: 'salom_visa',
+                frozen: false
+            });
+            addTransaction('income', 'Osmon kartasi bonusi', 100000, 'TBC Osmon *9901');
+            saveState();
+            hideModals();
+            switchTab('kartalar');
+            showToast('Tabriklaymiz! +100 000 UZS bonus berildi');
+        }
+
+        // ==================== MONITORING, ANALYTICS, FEED & AI ====================
+        function renderMonitoring() {
+            const totalIn = state.transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+            const totalOut = state.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+            document.getElementById('monIncome').textContent = '+' + formatUZS(totalIn, 2);
+            document.getElementById('monExpense').textContent = '-' + formatUZS(totalOut, 2);
+
+            const list = document.getElementById('transactionsList');
+            list.innerHTML = state.transactions.map(tx => `
+                <div class="bg-[#262626] p-3.5 rounded-2xl flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-semibold text-white">${tx.title}</p>
+                        <p class="text-[11px] text-neutral-400 mt-0.5">${tx.cardName} • ${tx.date}</p>
+                    </div>
+                    <span class="text-sm font-bold ${tx.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}">
+                        ${tx.type === 'income' ? '+' : '-'}${formatUZS(tx.amount, 2)}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function renderAnalytics() {
+            const total = state.cards.reduce((s, c) => s + c.balance, 0) || 1;
+            const container = document.getElementById('analyticsContent');
+            container.innerHTML = `
+                <div class="bg-[#262626] p-4 rounded-2xl">
+                    <p class="text-xs text-neutral-400 mb-3">Kartalar bo'yicha ulush</p>
+                    <div class="space-y-3">
+                        ${state.cards.map(c => {
+                            const pct = Math.round((c.balance / total) * 100);
+                            return `
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1">
+                                        <span class="text-white font-medium">${c.name} (*${c.last4})</span>
+                                        <span class="text-neutral-300 font-bold">${pct}% (${formatUZS(c.balance, 2)})</span>
+                                    </div>
+                                    <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                                        <div class="h-full bg-tbcLime rounded-full" style="width: ${pct}%"></div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderFeed() {
+            const list = document.getElementById('feedList');
+            list.innerHTML = state.transactions.slice(0, 8).map(tx => `
+                <div class="bg-[#262626] p-4 rounded-2xl border border-white/5">
+                    <div class="flex items-center justify-between text-[11px] text-neutral-400 mb-1">
+                        <span>${tx.cardName}</span>
+                        <span>${tx.date}</span>
+                    </div>
+                    <p class="text-sm font-semibold text-white">${tx.title}</p>
+                    <p class="text-base font-bold mt-1 ${tx.type === 'income' ? 'text-emerald-400' : 'text-white'}">
+                        ${tx.type === 'income' ? '+' : '-'}${formatUZS(tx.amount, 2)}
+                    </p>
+                </div>
+            `).join('');
+        }
+
+        function askAi(question) {
+            const chat = document.getElementById('aiChatMessages');
+            chat.innerHTML += `<div class="bg-white text-[#121212] p-2.5 rounded-2xl rounded-tr-none ml-auto max-w-[80%] font-medium">${question}</div>`;
+
+            const total = state.cards.reduce((s, c) => s + c.balance, 0);
+            const q = question.toLowerCase();
+            let reply = `Sizning umumiy balansingiz ${formatUZS(total, 2)}. Kartalar soni: ${state.cards.length} ta.`;
+
+            if (q.includes('daromad') || q.includes('maslahat')) {
+                reply = `Daromadingizni ko'paytirish uchun 50/30/20 qoidasidan foydalaning: daromadning 20% qismini 24% yillik TBC omonatiga yo'naltiring.`;
+            } else if (q.includes('omonat')) {
+                reply = `Agar 1 000 000 UZS ni 24% yillik omonatga qo'ysangiz, 1 yilda +240 000 UZS sof foyda olasiz.`;
+            }
+
+            setTimeout(() => {
+                chat.innerHTML += `<div class="bg-[#262626] p-3 rounded-2xl rounded-tl-none text-neutral-200 max-w-[88%]">${reply}</div>`;
+                chat.scrollTop = chat.scrollHeight;
+            }, 250);
+        }
+
+        function handleAiSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('aiUserInput');
+            if (!input.value.trim()) return;
+            askAi(input.value.trim());
+            input.value = '';
+        }
+
+        // ==================== LIVE CLOCK & INIT ====================
+        window.onload = function() {
+            renderAll();
+        };
+    </script>
+</body>
+</html>
